@@ -45,12 +45,12 @@ A full-stack **Event Ticket Booking System** built following **Test-Driven Devel
 ETBS/
 ├── backend/
 │   ├── config/              # Database connection & DNS SRV fallback helper
-│   ├── controllers/         # Request/response handlers (auth, events)
+│   ├── controllers/         # Request/response handlers (auth, events, bookings)
 │   ├── middleware/          # JWT auth & admin role guard middleware
-│   ├── models/              # Mongoose schemas (User, Event)
-│   ├── routes/              # Express route definitions (authRoutes, eventRoutes)
+│   ├── models/              # Mongoose schemas (User, Event, Booking)
+│   ├── routes/              # Express route definitions (auth, events, bookings)
 │   ├── scripts/             # Seed script (seedAdmin.js)
-│   ├── services/            # Core business logic (authService, eventService)
+│   ├── services/            # Core business logic (authService, eventService, bookingService)
 │   ├── tests/               # Jest + Supertest integration test suites
 │   ├── app.js               # Express application setup
 │   ├── server.js            # Server entry point
@@ -66,6 +66,9 @@ ETBS/
 │   │   └── main.jsx
 │   ├── vite.config.js
 │   └── package.json
+├── docs/
+│   └── screenshots/         # Application UI screenshots
+├── prompts/                 # Raw, redacted AI chat transcript
 ├── .env.example             # Root environment variable template
 ├── .gitignore
 ├── package.json             # Root scripts for running backend, frontend, and tests
@@ -154,13 +157,13 @@ Open `http://localhost:5173` in your browser.
 | `PUT` | `/api/events/:id` | Admin | Update event details |
 | `DELETE` | `/api/events/:id` | Admin | Delete an event |
 
-### Bookings & Capacity (Frontend-Integrated Routes)
+### Bookings & Capacity
 | Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/api/bookings` | Protected | Book tickets (`{ "eventId", "ticketCount" }`) for an upcoming event |
-| `GET` | `/api/bookings/my` | Protected | Get all bookings for the logged-in user |
-| `PATCH` | `/api/bookings/:id/cancel` | Protected | Cancel a user's own confirmed future booking |
+| `POST` | `/api/events/:id/book` | Protected | Book tickets (`{ "tickets": number }`) atomically for an upcoming event |
 | `POST` | `/api/events/:id/add-seats` | Admin | Add seats (`{ "seats": number }`) to an event |
+| `GET` | `/api/bookings/me` | Protected | Get all bookings for the logged-in user |
+| `POST` | `/api/bookings/:id/cancel` | Protected | Cancel a user's own confirmed future booking and restore seats |
 
 ---
 
@@ -198,36 +201,45 @@ npm test
 ### Latest Test Execution Summary
 
 ```text
-PASS backend/tests/events.test.js (9.169 s)
+PASS backend/tests/bookings.test.js (10.407 s)
+PASS backend/tests/events.test.js (5.944 s)
 PASS backend/tests/auth.test.js
+-----------------------|---------|----------|---------|---------|-------------------------------
+File                   | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s             
+-----------------------|---------|----------|---------|---------|-------------------------------
+All files              |   91.25 |    78.74 |   97.29 |   91.57 |                               
+ backend               |    90.9 |     62.5 |      50 |    90.9 |                               
+  app.js               |    90.9 |     62.5 |      50 |    90.9 | 13,28                         
+ backend/controllers   |   92.15 |       50 |     100 |   92.15 |                               
+  authController.js    |     100 |       50 |     100 |     100 | 8-20                          
+  bookingController.js |   93.33 |      100 |     100 |   93.33 | 28                            
+  eventController.js   |   88.46 |       50 |     100 |   88.46 | 23,35,59                      
+ backend/middleware    |      90 |    83.33 |     100 |      90 |                               
+  auth.js              |      90 |    83.33 |     100 |      90 | 10,26                         
+ backend/models        |   94.11 |       50 |     100 |     100 |                               
+  Booking.js           |     100 |      100 |     100 |     100 |                               
+  Event.js             |     100 |      100 |     100 |     100 |                               
+  User.js              |    90.9 |       50 |     100 |     100 | 35                            
+ backend/routes        |     100 |      100 |     100 |     100 |                               
+  authRoutes.js        |     100 |      100 |     100 |     100 |                               
+  bookingRoutes.js     |     100 |      100 |     100 |     100 |                               
+  eventRoutes.js       |     100 |      100 |     100 |     100 |                               
+ backend/services      |   89.18 |    82.47 |     100 |   89.18 |                               
+  authService.js       |   96.42 |    94.11 |     100 |   96.42 | 79                            
+  bookingService.js    |   83.72 |    81.48 |     100 |   83.72 | 27,46,71-74,95,100,123        
+  eventService.js      |   89.61 |    79.24 |     100 |   89.61 | 48,62,143,148,178,183,196,210 
+-----------------------|---------|----------|---------|---------|-------------------------------
 
----------------------|---------|----------|---------|---------|-----------------------
-File                 | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s     
----------------------|---------|----------|---------|---------|-----------------------
-All files            |    92.5 |    76.92 |   96.42 |   92.96 |                       
- backend             |      90 |     62.5 |      50 |      90 |                       
-  app.js             |      90 |     62.5 |      50 |      90 | 12,26                 
- backend/controllers |   90.62 |       50 |     100 |   90.62 |                       
-  authController.js  |     100 |       50 |     100 |     100 | 8-20                  
-  eventController.js |   86.36 |       50 |     100 |   86.36 | 23,35,59              
- backend/middleware  |      90 |    83.33 |     100 |      90 |                       
-  auth.js            |      90 |    83.33 |     100 |      90 | 10,26                 
- backend/models      |   92.85 |       50 |     100 |     100 |                       
-  Event.js           |     100 |      100 |     100 |     100 |                       
-  User.js            |    90.9 |       50 |     100 |     100 | 35                    
- backend/routes      |     100 |      100 |     100 |     100 |                       
-  authRoutes.js      |     100 |      100 |     100 |     100 |                       
-  eventRoutes.js     |     100 |      100 |     100 |     100 |                       
- backend/services    |   92.78 |    81.96 |     100 |   92.78 |                       
-  authService.js     |   96.42 |    94.11 |     100 |   96.42 | 79                    
-  eventService.js    |    91.3 |    77.27 |     100 |    91.3 | 48,62,143,148,178,183 
----------------------|---------|----------|---------|---------|-----------------------
-
-Test Suites: 2 passed, 2 total
-Tests:       25 passed, 25 total
+Test Suites: 3 passed, 3 total
+Tests:       38 passed, 38 total
 Snapshots:   0 total
-Time:        13.954 s
+Time:        21.468 s
 ```
+
+### Frontend Verification
+
+- `npm --prefix frontend run lint` (`oxlint`): `0` errors (`2` fast-refresh hook export warnings on Context files).
+- `npm --prefix frontend run build` (`vite build`): `✓ built in 2.18s` (`dist/assets/index-kZDpmRIn.css` + `dist/assets/index-BPQ0V6HZ.js`).
 
 ---
 
@@ -238,9 +250,10 @@ Time:        13.954 s
 - **VS Code AI Assistant:** Used for scaffolding Jest/Supertest integration test suites, generating initial Mongoose schema and Express service boilerplate, and building Tailwind CSS component layouts on the React frontend.
 
 ### How I Used AI in My Workflow
-1. **Architecture & TDD Planning:** Before writing code, I used AI to map out the database schemas (`User`, `Event`), identify edge cases (such as unique `eventCode` enforcement on updates and Express route ordering for `/search`), and structure a Red-Green-Refactor workflow.
-2. **Test-First Generation:** For each implemented backend module (Authentication and Events), I generated failing Jest + Supertest test cases first, ran them to verify the Red phase, and then implemented the service/controller logic to turn the tests Green.
+1. **Architecture & TDD Planning:** Before writing code, I used AI to map out the database schemas (`User`, `Event`, `Booking`), identify edge cases (such as atomic seat decrements, unique `eventCode` enforcement on updates, and Express route ordering for `/search`), and structure a Red-Green-Refactor workflow.
+2. **Test-First Generation:** For each backend module (Authentication, Events, and Bookings), I generated failing Jest + Supertest test cases first, ran them to verify the Red phase, and then implemented the service/controller logic to turn the tests Green.
 3. **Frontend Component Scaffolding:** After verifying the backend APIs, I used AI assistance to scaffold the React `AuthContext`, Axios interceptors, search filter controls, INR (`₹`) currency formatting, and responsive Tailwind CSS event cards, followed by manual testing and UI refinements.
+4. **Transparency & Version Control:** AI-assisted commits include the `Co-authored-by:` trailer, and the raw, credential-redacted AI session transcript is saved in [`prompts/`](./prompts).
 
 ### Reflection on AI Impact
 Using AI tools accelerated repetitive setup tasks—such as configuring `mongodb-memory-server` test harnesses, writing boundary test cases, and styling responsive Tailwind layouts—allowing more focus on validating business rules, edge cases, and end-to-end user experience. Following strict TDD ensured that AI-generated code was continuously verified against explicit requirements, catching issues like Express route precedence (`/events/search` vs `/events/:id`), Jest/MongoDB driver metadata resolution, and Windows DNS SRV lookup fallbacks.
