@@ -169,8 +169,6 @@ Open `http://localhost:5173` in your browser.
 
 ## Application Screenshots
 
-> *Replace the paths below with your captured screenshots saved in `docs/screenshots/`.*
-
 ### 1. User Login & Registration
 ![Login Screen](docs/screenshots/login.png)
 ![Registration Screen](docs/screenshots/register.png)
@@ -185,7 +183,7 @@ Open `http://localhost:5173` in your browser.
 ![My Bookings](docs/screenshots/my-bookings.jpg)
 
 ### 5. Admin Event & Seat Management Panel
-![Admin Panel](docs/screenshots/admin-panel.png)
+![Admin Panel](docs/screenshots/admin-panel.jpg)
 
 ---
 
