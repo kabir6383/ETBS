@@ -182,7 +182,7 @@ Open `http://localhost:5173` in your browser.
 ![Booking Modal](docs/screenshots/booking-modal.png)
 
 ### 4. My Bookings & Cancellation
-![My Bookings](docs/screenshots/my-bookings.png)
+![My Bookings](docs/screenshots/my-bookings.jpg)
 
 ### 5. Admin Event & Seat Management Panel
 ![Admin Panel](docs/screenshots/admin-panel.png)
