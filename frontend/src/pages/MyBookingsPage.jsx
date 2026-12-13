@@ -18,7 +18,7 @@ export default function MyBookingsPage() {
   const [error, setError] = useState('');
 
   const loadBookings = useCallback(async () => {
-    const response = await api.get('/bookings/my');
+    const response = await api.get('/bookings/me');
     const data = response.data?.bookings ?? response.data ?? [];
     return Array.isArray(data) ? data : [];
   }, []);
@@ -65,7 +65,7 @@ export default function MyBookingsPage() {
     setCancellingId(bookingId);
     setError('');
     try {
-      await api.patch(`/bookings/${bookingId}/cancel`);
+      await api.post(`/bookings/${bookingId}/cancel`);
       showToast('Booking cancelled and seats restored.', 'info');
       await fetchBookings();
     } catch (err) {
@@ -117,7 +117,7 @@ export default function MyBookingsPage() {
             const canCancel = isConfirmed && isFutureEvent;
 
             const ticketCount =
-              booking.ticketCount ?? booking.ticketsBooked ?? booking.seats ?? 1;
+              booking.tickets ?? booking.ticketCount ?? booking.ticketsBooked ?? booking.seats ?? 1;
             const totalPrice =
               booking.totalPrice ?? ticketCount * Number(event.ticketPrice || 0);
 

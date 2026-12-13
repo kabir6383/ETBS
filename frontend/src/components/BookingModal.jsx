@@ -47,9 +47,8 @@ export default function BookingModal({ event, onClose, onBooked }) {
     setSubmitting(true);
     setError('');
     try {
-      await api.post('/bookings', {
-        eventId: event._id,
-        ticketCount: parsedCount,
+      await api.post(`/events/${event._id}/book`, {
+        tickets: parsedCount,
       });
       showToast(
         `Booked ${parsedCount} ${parsedCount === 1 ? 'ticket' : 'tickets'} for ${event.name}!`,
