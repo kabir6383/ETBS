@@ -186,10 +186,38 @@ async function deleteEvent(id) {
   return deleted;
 }
 
+/**
+ * Add seats to an existing event atomically.
+ * @param {string} id
+ * @param {number} seats
+ */
+async function addSeats(id, seats) {
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    throw new HttpError(400, 'Invalid event ID');
+  }
+
+  if (typeof seats !== 'number' || !Number.isInteger(seats) || seats < 1) {
+    throw new HttpError(400, 'Seats to add must be a whole number of at least 1');
+  }
+
+  const updated = await Event.findByIdAndUpdate(
+    id,
+    { $inc: { seatsAvailable: seats } },
+    { returnDocument: 'after', runValidators: true }
+  );
+
+  if (!updated) {
+    throw new HttpError(404, 'Event not found');
+  }
+
+  return updated;
+}
+
 module.exports = {
   createEvent,
   getUpcomingEvents,
   searchEvents,
   updateEvent,
   deleteEvent,
+  addSeats,
 };

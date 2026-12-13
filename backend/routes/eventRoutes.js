@@ -1,5 +1,6 @@
 const express = require('express');
 const eventController = require('../controllers/eventController');
+const bookingController = require('../controllers/bookingController');
 const { authMiddleware, adminMiddleware } = require('../middleware/auth');
 
 const router = express.Router();
@@ -12,6 +13,8 @@ router.get('/search', eventController.searchEvents);
 
 router.get('/', eventController.getUpcomingEvents);
 router.post('/', adminMiddleware, eventController.createEvent);
+router.post('/:id/book', bookingController.bookEvent);
+router.post('/:id/add-seats', adminMiddleware, eventController.addSeats);
 router.put('/:id', adminMiddleware, eventController.updateEvent);
 router.delete('/:id', adminMiddleware, eventController.deleteEvent);
 

@@ -60,10 +60,23 @@ async function deleteEvent(req, res, next) {
   }
 }
 
+/**
+ * Handle POST /api/events/:id/add-seats
+ */
+async function addSeats(req, res, next) {
+  try {
+    const event = await eventService.addSeats(req.params.id, req.body?.seats);
+    return res.status(200).json({ event });
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
   createEvent,
   getUpcomingEvents,
   searchEvents,
   updateEvent,
   deleteEvent,
+  addSeats,
 };
