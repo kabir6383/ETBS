@@ -176,7 +176,7 @@ Open `http://localhost:5173` in your browser.
 ![Registration Screen](docs/screenshots/register.png)
 
 ### 2. Upcoming Events Dashboard & Search Filters
-![Events Dashboard](docs/screenshots/dashboard.png)
+![Events Dashboard](docs/screenshots/dashboard.jpg)
 
 ### 3. Ticket Booking Modal
 ![Booking Modal](docs/screenshots/booking-modal.png)
