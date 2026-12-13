@@ -173,6 +173,7 @@ Open `http://localhost:5173` in your browser.
 
 ### 1. User Login & Registration
 ![Login Screen](docs/screenshots/login.png)
+![Registration Screen](docs/screenshots/register.png)
 
 ### 2. Upcoming Events Dashboard & Search Filters
 ![Events Dashboard](docs/screenshots/dashboard.png)
